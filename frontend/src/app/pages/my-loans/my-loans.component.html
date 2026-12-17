@@ -1,0 +1,83 @@
+<section class="page-banner">
+  <div class="container">
+    <span class="banner-pill">Member Loans</span>
+    <h1 class="banner-title">My Borrowed Books</h1>
+    <p class="banner-subtitle">
+      Track your active 14-day loans, check due dates, and return books when you
+      finish reading.
+    </p>
+  </div>
+</section>
+
+<section class="container page-content">
+  @if (!selectedUser) {
+    <div class="state-box">Select a member from the top bar to view loans.</div>
+  } @else if (selectedUser.role !== 'member') {
+    <div class="state-box">
+      <p>
+        You are currently acting as a librarian ({{ selectedUser.name }}).
+      </p>
+      <a routerLink="/librarian" class="btn btn-secondary">
+        Go to Librarian Dashboard
+      </a>
+    </div>
+  } @else {
+    @if (errorMessage) {
+      <div class="alert alert-error" role="alert">{{ errorMessage }}</div>
+    }
+
+    @if (successMessage) {
+      <div class="alert alert-success" role="status">{{ successMessage }}</div>
+    }
+
+    @if (loading) {
+      <div class="state-box">Loading your borrowed books...</div>
+    } @else if (loans.length === 0) {
+      <div class="state-box">
+        <p>You have no active borrowed books right now.</p>
+        <a routerLink="/catalogue" class="btn btn-primary">Browse Catalogue</a>
+      </div>
+    } @else {
+      <div class="summary-bar">
+        <span>Active loans: <strong>{{ loans.length }} / 3</strong></span>
+      </div>
+
+      <div class="loans-list">
+        @for (loan of loans; track loan._id) {
+          <article class="loan-card" [class.loan-overdue]="loan.isOverdue">
+            <div class="loan-info">
+              <div class="loan-badges">
+                @if (loan.isOverdue) {
+                  <span class="badge badge-overdue">Overdue</span>
+                } @else {
+                  <span class="badge badge-ontime">Active Loan</span>
+                }
+              </div>
+
+              <h2 class="loan-title">{{ getBook(loan)?.title || 'Book' }}</h2>
+              <p class="loan-author">
+                by {{ getBook(loan)?.author || 'Unknown Author' }}
+              </p>
+
+              <div class="loan-dates">
+                <span>Borrowed: {{ loan.borrowDate | date: 'mediumDate' }}</span>
+                <span>Due: <strong>{{ loan.dueDate | date: 'mediumDate' }}</strong></span>
+              </div>
+            </div>
+
+            <div class="loan-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="returningLoanId === loan._id"
+                (click)="onReturnLoan(loan)"
+              >
+                {{ returningLoanId === loan._id ? 'Returning...' : 'Return Book' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,96 @@
+<section class="page-banner">
+  <div class="container">
+    <span class="banner-pill">Librarian Desk</span>
+    <h1 class="banner-title">Active Loans Dashboard</h1>
+    <p class="banner-subtitle">
+      Monitor all checked-out books across the neighbourhood library, spot
+      overdue items, and process returns on behalf of members.
+    </p>
+  </div>
+</section>
+
+<section class="container page-content">
+  @if (!selectedUser) {
+    <div class="state-box">Select a librarian from the top bar to continue.</div>
+  } @else if (selectedUser.role !== 'librarian') {
+    <div class="state-box">
+      <p>
+        Librarian access is required to view all active loans. Currently acting
+        as {{ selectedUser.name }} (Member).
+      </p>
+      <a routerLink="/catalogue" class="btn btn-primary">Back to Catalogue</a>
+    </div>
+  } @else {
+    @if (errorMessage) {
+      <div class="alert alert-error" role="alert">{{ errorMessage }}</div>
+    }
+
+    @if (successMessage) {
+      <div class="alert alert-success" role="status">{{ successMessage }}</div>
+    }
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">Active Loans</span>
+        <span class="stat-value">{{ loans.length }}</span>
+      </div>
+      <div class="stat-card" [class.stat-overdue]="overdueCount > 0">
+        <span class="stat-label">Overdue</span>
+        <span class="stat-value">{{ overdueCount }}</span>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="state-box">Loading all active loans...</div>
+    } @else if (loans.length === 0) {
+      <div class="state-box">
+        <p>There are no active loans in the library right now.</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="loans-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Borrowed</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (loan of loans; track loan._id) {
+              <tr>
+                <td>
+                  <div class="cell-title">{{ getBook(loan)?.title || 'Book' }}</div>
+                  <div class="cell-sub">{{ getBook(loan)?.author || '' }}</div>
+                </td>
+                <td>{{ getMember(loan)?.name || 'Member' }}</td>
+                <td>{{ loan.borrowDate | date: 'mediumDate' }}</td>
+                <td>{{ loan.dueDate | date: 'mediumDate' }}</td>
+                <td>
+                  @if (loan.isOverdue) {
+                    <span class="badge badge-overdue">Overdue</span>
+                  } @else {
+                    <span class="badge badge-ontime">On Time</span>
+                  }
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="returningLoanId === loan._id"
+                    (click)="onLibrarianReturn(loan)"
+                  >
+                    {{ returningLoanId === loan._id ? 'Returning...' : 'Return Book' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

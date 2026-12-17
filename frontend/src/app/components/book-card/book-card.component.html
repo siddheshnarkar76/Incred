@@ -1,0 +1,54 @@
+<article class="book-card">
+  <div class="book-visual" aria-hidden="true">
+    <div class="book-3d">
+      <div class="book-spine"></div>
+      <div class="book-cover">
+        <span class="book-cover-author">{{ book.author }}</span>
+        <span class="book-cover-title">{{ book.title }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="book-body">
+    <div class="book-meta-row">
+      <span
+        class="badge"
+        [class.badge-available]="book.availableCopies > 0"
+        [class.badge-unavailable]="book.availableCopies === 0"
+      >
+        {{ book.availableCopies > 0 ? 'Available' : 'Checked Out' }}
+      </span>
+      <span class="copies-text">
+        {{ book.availableCopies }} of {{ book.totalCopies }} copies
+      </span>
+    </div>
+
+    <h3 class="book-title">{{ book.title }}</h3>
+    <p class="book-author">by {{ book.author }}</p>
+
+    @if (book.description) {
+      <p class="book-description">{{ book.description }}</p>
+    }
+
+    <div class="book-footer">
+      @if (userRole === 'member') {
+        <button
+          type="button"
+          class="btn btn-primary borrow-btn"
+          [disabled]="!canBorrow"
+          (click)="onBorrowClick()"
+        >
+          @if (isBorrowing) {
+            Borrowing...
+          } @else if (book.availableCopies === 0) {
+            Unavailable
+          } @else {
+            Borrow Book
+          }
+        </button>
+      } @else {
+        <span class="role-hint">Select a member to borrow</span>
+      }
+    </div>
+  </div>
+</article>

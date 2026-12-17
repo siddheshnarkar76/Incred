@@ -1,0 +1,23 @@
+<div class="user-selector">
+  <label for="mock-user-select" class="selector-label">Acting as</label>
+  <select
+    id="mock-user-select"
+    class="selector-control"
+    [value]="selectedUserId"
+    [disabled]="loading || users.length === 0"
+    (change)="onUserChange($event)"
+    aria-label="Select mock user"
+  >
+    @if (loading) {
+      <option value="">Loading users...</option>
+    } @else if (error) {
+      <option value="">Failed to load users</option>
+    } @else {
+      @for (user of users; track user._id) {
+        <option [value]="user._id">
+          {{ user.name }} ({{ user.role === 'librarian' ? 'Librarian' : 'Member' }})
+        </option>
+      }
+    }
+  </select>
+</div>

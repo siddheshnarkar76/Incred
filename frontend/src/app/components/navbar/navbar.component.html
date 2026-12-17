@@ -1,0 +1,42 @@
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a routerLink="/catalogue" class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">Cedar &amp; Ink</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a
+        routerLink="/catalogue"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        Catalogue
+      </a>
+
+      @if (selectedUser?.role === 'member') {
+        <a
+          routerLink="/my-loans"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          My Borrowed Books
+        </a>
+      }
+
+      @if (selectedUser?.role === 'librarian') {
+        <a
+          routerLink="/librarian"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          Librarian Dashboard
+        </a>
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <app-user-selector />
+    </div>
+  </div>
+</header>

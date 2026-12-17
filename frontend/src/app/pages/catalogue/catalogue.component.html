@@ -1,0 +1,99 @@
+<section class="hero-band">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="hero-pill">Neighbourhood Collection</span>
+      <h1 class="hero-title">
+        Curated books for curious neighbours.
+      </h1>
+      <p class="hero-subtitle">
+        Browse our shelves, check real-time copy availability, and borrow up to
+        three titles for 14 days.
+      </p>
+
+      <form class="search-bar" (ngSubmit)="onSearchSubmit()">
+        <input
+          type="text"
+          name="search"
+          [(ngModel)]="searchQuery"
+          placeholder="Search by book title or author..."
+          class="search-input"
+          aria-label="Search books by title or author"
+        />
+        @if (searchQuery) {
+          <button
+            type="button"
+            class="btn btn-outline clear-btn"
+            (click)="onClearSearch()"
+          >
+            Clear
+          </button>
+        }
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <div class="hero-illustration" aria-hidden="true">
+      <div class="stack-book stack-book-back">
+        <div class="stack-spine"></div>
+        <div class="stack-cover"></div>
+      </div>
+      <div class="stack-book stack-book-mid">
+        <div class="stack-spine"></div>
+        <div class="stack-cover"></div>
+      </div>
+      <div class="stack-book stack-book-front">
+        <div class="stack-spine"></div>
+        <div class="stack-cover">
+          <span class="stack-tag">14-DAY LOAN</span>
+          <span class="stack-headline">Cedar &amp; Ink</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container catalogue-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Book Catalogue</h2>
+      <p class="section-meta">
+        Showing {{ books.length }} {{ books.length === 1 ? 'book' : 'books' }}
+        @if (searchQuery.trim()) {
+          for "{{ searchQuery.trim() }}"
+        }
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error" role="alert">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="state-box">Loading books from the library...</div>
+  } @else if (books.length === 0) {
+    <div class="state-box">
+      <p>No books matched your search.</p>
+      @if (searchQuery) {
+        <button type="button" class="btn btn-secondary" (click)="onClearSearch()">
+          Show all books
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="books-grid">
+      @for (book of books; track book._id) {
+        <app-book-card
+          [book]="book"
+          [userRole]="selectedUser?.role || null"
+          [isBorrowing]="borrowingBookId === book._id"
+          (borrow)="onBorrow($event)"
+        />
+      }
+    </div>
+  }
+</section>

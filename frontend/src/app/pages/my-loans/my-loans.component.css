@@ -1,0 +1,96 @@
+.page-banner {
+  background: linear-gradient(135deg, var(--sage-600) 0%, var(--sage-700) 100%);
+  color: #ffffff;
+  padding: 2.4rem 0 2.6rem;
+  margin-bottom: 2rem;
+}
+
+.banner-pill {
+  display: inline-block;
+  background-color: var(--yellow-400);
+  color: var(--ink-900);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.banner-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.banner-subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 560px;
+  line-height: 1.55;
+}
+
+.summary-bar {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  color: var(--ink-700);
+}
+
+.loans-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.loan-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.loan-card.loan-overdue {
+  border-color: rgba(194, 65, 58, 0.35);
+}
+
+.loan-badges {
+  margin-bottom: 0.45rem;
+}
+
+.loan-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.loan-author {
+  margin: 0 0 0.7rem;
+  font-size: 0.88rem;
+  color: var(--ink-500);
+}
+
+.loan-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.86rem;
+  color: var(--ink-700);
+}
+
+@media (max-width: 640px) {
+  .loan-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .loan-actions,
+  .loan-actions .btn {
+    width: 100%;
+  }
+}
