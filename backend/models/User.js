@@ -1,26 +1,68 @@
-const mongoose = require('mongoose');
+const { getDB } = require('../config/db');
 
-const userSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'User name is required'],
-      trim: true,
-      minlength: [2, 'User name must be at least 2 characters'],
-      maxlength: [100, 'User name cannot exceed 100 characters'],
-    },
-    role: {
-      type: String,
-      required: [true, 'User role is required'],
-      enum: {
-        values: ['member', 'librarian'],
-        message: 'Role must be either member or librarian',
-      },
-    },
-  },
-  {
-    timestamps: true,
+const formatUser = (row) => {
+  if (!row) {
+    return null;
   }
-);
+  return {
+    _id: String(row.id),
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+};
 
-module.exports = mongoose.model('User', userSchema);
+const findAll = () => {
+  const db = getDB();
+  const rows = db
+    .prepare(
+      'SELECT id, name, role, createdAt, updatedAt FROM Users ORDER BY role ASC, name ASC'
+    )
+    .all();
+  return rows.map(formatUser);
+};
+
+const findById = (id) => {
+  const db = getDB();
+  const row = db
+    .prepare('SELECT id, name, role, createdAt, updatedAt FROM Users WHERE id = ?')
+    .get(id);
+  return formatUser(row);
+};
+
+const findOneByNameAndRole = (name, role) => {
+  const db = getDB();
+  const row = db
+    .prepare(
+      'SELECT id, name, role, createdAt, updatedAt FROM Users WHERE name = ? AND role = ?'
+    )
+    .get(name, role);
+  return formatUser(row);
+};
+
+const create = ({ name, role }) => {
+  const db = getDB();
+  const now = new Date().toISOString();
+  const info = db
+    .prepare(
+      'INSERT INTO Users (name, role, createdAt, updatedAt) VALUES (?, ?, ?, ?)'
+    )
+    .run(name.trim(), role, now, now);
+  return findById(info.lastInsertRowid);
+};
+
+const count = () => {
+  const db = getDB();
+  return db.prepare('SELECT COUNT(*) AS count FROM Users').get().count;
+};
+
+module.exports = {
+  formatUser,
+  findAll,
+  findById,
+  findOneByNameAndRole,
+  create,
+  count,
+};

@@ -1,5 +1,5 @@
 const User = require('../models/User');
-const { createHttpError, isValidObjectId } = require('./validateObjectId');
+const { createHttpError, isValidId, parseId } = require('./validateId');
 
 const getActingUserId = (req) => {
   return (
@@ -10,17 +10,17 @@ const getActingUserId = (req) => {
   );
 };
 
-const requireRole = (expectedRole) => async (req, res, next) => {
+const requireRole = (expectedRole) => (req, res, next) => {
   try {
     const userId = getActingUserId(req);
     if (!userId) {
       return next(createHttpError(401, 'Acting user ID is required'));
     }
-    if (!isValidObjectId(userId)) {
+    if (!isValidId(userId)) {
       return next(createHttpError(400, 'Invalid acting user ID format'));
     }
 
-    const user = await User.findById(userId).lean();
+    const user = User.findById(parseId(userId));
     if (!user) {
       return next(createHttpError(404, 'Acting user not found'));
     }

@@ -6,6 +6,14 @@ node_modules/
 .env.*
 !.env.example
 
+# SQLite database files
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
 # Angular build files
 dist/
 .angular/

@@ -1,13 +1,13 @@
 # Library Management System
 
-A simple library management application built using Angular, Node.js, Express, and MongoDB.
+A simple library management application built using Angular, Node.js, Express, and SQLite.
 
 ## Tech Stack
 - Angular 19
 - TypeScript
 - Node.js
 - Express.js
-- MongoDB
+- SQLite (`better-sqlite3`)
 
 ## Features
 - Browse and search books by title or author.
@@ -30,31 +30,18 @@ Incred/
 
 ## How to Run
 
+No external database installation or credentials are required. The SQLite database (`backend/data/library.db`) and its tables are created automatically on startup.
+
 ### Backend
 
 ```bash
 cd backend
 npm install
-```
-
-Create a `.env` file inside `backend`:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-```
-
-Seed the database:
-
-```bash
-node scripts/seed.js
-```
-
-Start the server:
-
-```bash
+npm run seed
 npm run dev
 ```
+
+*(You can also run `npm start` instead of `npm run dev`, and `node scripts/seed.js` instead of `npm run seed`. Running the seed script multiple times is safe and will not create duplicate records.)*
 
 ### Frontend
 

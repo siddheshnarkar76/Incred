@@ -1,10 +1,13 @@
+const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
-const mongoose = require('mongoose');
 
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
+const envPath = path.join(__dirname, '..', '.env');
+if (fs.existsSync(envPath)) {
+  dotenv.config({ path: envPath });
+}
 
-const connectDB = require('../config/db');
+const { connectDB, closeDB } = require('../config/db');
 const User = require('../models/User');
 const Book = require('../models/Book');
 
@@ -42,7 +45,7 @@ const seedBooks = [
   {
     title: 'Glassblowing for Beginners',
     author: 'Tomasz Kowalski',
-    description: 'An illustrated guide to studio safety,annealing, and shaping molten glass.',
+    description: 'An illustrated guide to studio safety, annealing, and shaping molten glass.',
     totalCopies: 3,
   },
   {
@@ -89,36 +92,35 @@ const seedBooks = [
   },
 ];
 
-const seedDatabase = async () => {
+const seedDatabase = () => {
   try {
-    await connectDB();
+    const db = connectDB();
 
-    let usersInserted = 0;
-    for (const userData of seedUsers) {
-      const existing = await User.findOne({
-        name: userData.name,
-        role: userData.role,
-      });
-      if (!existing) {
-        await User.create(userData);
-        usersInserted += 1;
+    const runSeed = db.transaction(() => {
+      let usersInserted = 0;
+      for (const userData of seedUsers) {
+        const existing = User.findOneByNameAndRole(userData.name, userData.role);
+        if (!existing) {
+          User.create(userData);
+          usersInserted += 1;
+        }
       }
-    }
 
-    let booksInserted = 0;
-    for (const bookData of seedBooks) {
-      const existing = await Book.findOne({
-        title: bookData.title,
-        author: bookData.author,
-      });
-      if (!existing) {
-        await Book.create(bookData);
-        booksInserted += 1;
+      let booksInserted = 0;
+      for (const bookData of seedBooks) {
+        const existing = Book.findOneByTitleAndAuthor(bookData.title, bookData.author);
+        if (!existing) {
+          Book.create(bookData);
+          booksInserted += 1;
+        }
       }
-    }
 
-    const totalUsers = await User.countDocuments();
-    const totalBooks = await Book.countDocuments();
+      return { usersInserted, booksInserted };
+    });
+
+    const { usersInserted, booksInserted } = runSeed();
+    const totalUsers = User.count();
+    const totalBooks = Book.count();
 
     console.log(
       `Seed complete. Inserted ${usersInserted} user(s) and ${booksInserted} book(s).`
@@ -128,8 +130,12 @@ const seedDatabase = async () => {
     console.error('Seed failed:', error.message);
     process.exitCode = 1;
   } finally {
-    await mongoose.connection.close();
+    closeDB();
   }
 };
 
-seedDatabase();
+if (require.main === module) {
+  seedDatabase();
+}
+
+module.exports = { seedDatabase };

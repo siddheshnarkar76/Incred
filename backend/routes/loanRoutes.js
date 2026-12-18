@@ -1,7 +1,7 @@
 const express = require('express');
 const loanController = require('../controllers/loanController');
 const { requireRole } = require('../middleware/roleMiddleware');
-const { validateParamId } = require('../middleware/validateObjectId');
+const { validateParamId } = require('../middleware/validateId');
 
 const router = express.Router();
 
